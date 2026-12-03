@@ -2,7 +2,7 @@
 axionRelease = "1.21.4"
 fileEncrypt = "2.1.0"
 jackson = "2.21.7"
-openremote = "1.33.0"
+openremote = "1.35.1"
 testLogger = "4.0.0"
 typescript-generator = "4.2.1"
 
