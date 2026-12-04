@@ -1,4 +1,4 @@
-FROM openremote/manager:1.34.0
+FROM openremote/manager:1.35.1
 
 RUN mkdir -p /deployment/manager/extensions
 
