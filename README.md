@@ -123,11 +123,8 @@ Declare browser installation and availability checks on tasks that use a browser
 
 ### Docker Compose files
 
-In the `profile` directory you can find different Docker Compose files, each serving a different purpose. To be able to use them, you'll need to download a copy of the `deploy.yml` file from the main OpenRemote repository and place it in the `openremote/profile` directory, to ensure you always have the latest version of the file:
-
-```bash
-mkdir -p openremote/profile && curl -L https://github.com/openremote/core/raw/refs/heads/main/profile/deploy.yml -o openremote/profile/deploy.yml
-```
+The `profile` directory contains Docker Compose files for local development.
+Docker Compose loads the base service definitions from the matching OpenRemote Core release.
 
 ### Environment variables
 
