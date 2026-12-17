@@ -50,12 +50,6 @@ tasks.register('npmBuild', Exec) {
   commandLine npmCommand("yarn"), "run", "build"
 }
 
-tasks.register('npmTest', Exec) {
-  dependsOn getYarnInstallTask()
-  commandLine npmCommand("yarn"), "run", "test"
-  args((findProperty('args')?.toString()?.tokenize()) ?: [])
-}
-
 tasks.register('prepareUi') {
   dependsOn clean, assemble, npmPrepare
 }

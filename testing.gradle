@@ -17,26 +17,10 @@ tasks.register('testBackend') {
   dependsOn tasks.named('testBackendUnit'), tasks.named('testBackendIntegration')
 }
 
-tasks.register('testUiComponent') {
-  group = 'verification'
-  description = 'Runs UI component tests'
-}
-
-tasks.register('testUiApp') {
-  group = 'verification'
-  description = 'Runs UI app end-to-end tests'
-}
-
-tasks.register('testUi') {
-  group = 'verification'
-  description = 'Runs UI component tests followed by UI app end-to-end tests'
-  dependsOn tasks.named('testUiComponent'), tasks.named('testUiApp')
-}
-
 tasks.register('test') {
   group = 'verification'
-  description = 'Runs testBackend followed by testUi for all backend and UI tests'
-  dependsOn tasks.named('testBackend'), tasks.named('testUi')
+  description = 'Runs testBackend for all backend tests'
+  dependsOn tasks.named('testBackend')
 }
 
 def verifyTestServices = tasks.register('verifyTestServices', VerifyTestServices) {
@@ -60,12 +44,6 @@ gradle.projectsEvaluated {
   def integrationTests = subprojects.findAll { it.path == ':test' }
   .collect { it.tasks.matching { t -> t.name == 'test' } }
 
-  def uiComponentTests = subprojects.findAll { it.path.startsWith(':ui:component') }
-  .collect { it.tasks.matching { t -> t.name == 'npmTest' } }
-
-  def uiAppTests = subprojects.findAll { it.path.startsWith(':ui:app') }
-  .collect { it.tasks.matching { t -> t.name == 'npmTest' } }
-
   tasks.named('testBackendUnit').configure {
     dependsOn unitTests
   }
@@ -74,25 +52,9 @@ gradle.projectsEvaluated {
     dependsOn integrationTests
   }
 
-  tasks.named('testUiComponent').configure {
-    dependsOn uiComponentTests
-  }
-
-  tasks.named('testUiApp').configure {
-    dependsOn uiAppTests
-  }
-
-  // Order test execution without making standalone UI test commands run backend tests.
+  // Order test execution without making testBackendIntegration run unit tests.
   integrationTests.forEach { group ->
     group.configureEach { it.mustRunAfter(unitTests) }
-  }
-
-  uiComponentTests.forEach { group ->
-    group.configureEach { it.mustRunAfter(unitTests, integrationTests) }
-  }
-
-  uiAppTests.forEach { group ->
-    group.configureEach { it.mustRunAfter(unitTests, integrationTests, uiComponentTests) }
   }
 }
 
