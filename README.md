@@ -76,6 +76,40 @@ Follow the initial guides on the OpenRemote documentation on [preparing the envi
 
 _(Please describe the steps necessary to run this custom project locally.)_
 
+### Building and testing
+
+Use JDK 21 and the Yarn version configured in `package.json`.
+The project uses the same lifecycle and targeted backend test tasks as OpenRemote Core:
+
+```sh
+./gradlew assemble                  # Build backend JARs and UI bundles
+./gradlew check                     # Run tests and Spotless checks
+./gradlew build                     # Build and verify the project
+./gradlew installDist               # Prepare the deployment Docker build context
+./gradlew test                      # Run all backend tests
+./gradlew testBackend               # Run backend unit tests followed by integration tests
+./gradlew testBackendUnit           # Run backend unit tests only
+./gradlew testBackendIntegration    # Run backend integration tests only
+```
+
+Use `./gradlew clean assemble` for a clean artifact build, or `./gradlew clean build` to include verification.
+`assemble` does not prepare the deployment or build Docker images.
+`installDist` prepares the Docker build context in `deployment/build/` without running verification.
+
+Run `./gradlew testBackendUnit unitTestReport` to run backend unit tests and generate a combined HTML report at `build/reports/tests/test/aggregated-results/index.html`.
+The report excludes integration tests.
+Shared test groups, unit test reporting, and integration test configuration are defined in `testing.gradle`.
+
+Before running backend integration tests, start PostgreSQL and Keycloak:
+
+```sh
+docker compose -f profile/dev-testing.yml -p openremote up -d --no-build
+```
+
+Gradle waits up to 30 seconds for PostgreSQL and Keycloak before backend integration tests, including direct `:test:test` runs.
+If either service is unavailable, the build fails before test preparation and reports the startup command above.
+Backend unit tests do not require these services.
+
 ### Docker Compose files
 
 The `profile` directory contains Docker Compose files for local development.
