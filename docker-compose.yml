@@ -62,6 +62,10 @@ services:
   proxy:
     image: openremote/proxy:${PROXY_VERSION:-latest}
     restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 256m
     depends_on:
       manager:
         condition: service_healthy
@@ -83,6 +87,11 @@ services:
   postgresql:
     image: openremote/postgresql:${POSTGRESQL_VERSION:-latest-slim}
     restart: always
+    shm_size: 156m
+    deploy:
+      resources:
+        limits:
+          memory: ${OR_DB_RAM:-768m}
     volumes:
       - postgresql-data:/var/lib/postgresql/data
       - manager-data:/storage
@@ -91,6 +100,10 @@ services:
   keycloak:
     image: openremote/keycloak:${KEYCLOAK_VERSION:-latest}
     restart: always
+    deploy:
+      resources:
+        limits:
+          memory: ${OR_KC_RAM:-768m}
     depends_on:
       postgresql:
         condition: service_healthy
@@ -104,6 +117,10 @@ services:
   manager:
     image: openremote/manager:${MANAGER_VERSION:-latest}
     restart: always
+    deploy:
+      resources:
+        limits:
+          memory: ${OR_RAM:-1g}
     depends_on:
       keycloak:
         condition: service_healthy
